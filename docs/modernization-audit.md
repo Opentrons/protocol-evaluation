@@ -84,11 +84,11 @@ No unused runtime dependencies identified. `pandas==1.4.3` is pinned in every Op
 
 Shared actions adopted from Opentrons monorepo patterns:
 
-- `actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0` (v7.0.0)
-- `astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990` (v8.3.2)
+- `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1)
+- `astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e` (v10.4.1), uv pinned to 0.13.11 via `[tool.uv] required-version` in `pyproject.toml`
 - `actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9` and `actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9` (v6.1.0)
-- `actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a` (v7.0.1)
-- `zizmorcore/zizmor-action@192e21d79ab29983730a13d1382995c2307fbcaa` (v0.5.7)
+- `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2)
+- `zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1` (v0.9.2), zizmor pinned to 1.33.1
 
 Local composite actions (`.github/actions/setup`, `cache-venvs`) remain appropriate for this repo's venv caching needs.
 

@@ -45,7 +45,7 @@ Understand the two-service design (FastAPI API + filesystem-queued processor) be
 Run `make verify` before finishing changes:
 
 ```bash
-uv sync --dev --frozen
+uv sync --locked
 make verify
 ```
 
