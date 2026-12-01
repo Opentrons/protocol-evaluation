@@ -28,6 +28,10 @@ dev = [
     "types-requests>=2.33.0.20261030",
 ]
 
+[tool.uv]
+# CI reads this via setup-uv `version-file`, so this is the single uv pin.
+required-version = "==0.13.11"
+
 [tool.hatch.build.targets.wheel]
 packages = ["api", "evaluate", "client"]
 

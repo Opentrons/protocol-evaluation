@@ -1,10 +1,10 @@
 .PHONY: setup
 setup:
-	uv sync --dev --frozen
+	uv sync --locked
 
 .PHONY: teardown
 teardown:
-	uv venv --rm
+	rm -rf .venv
 
 .PHONY: test-unit
 test-unit:

@@ -33,7 +33,7 @@ Incremental modernization of `protocol-evaluation` into a reliable standalone an
 **Verification**
 
 ```bash
-uv sync --dev --frozen
+uv sync --locked
 make verify   # lint + typecheck + test + build
 ```
 
