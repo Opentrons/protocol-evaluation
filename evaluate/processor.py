@@ -108,6 +108,15 @@ class ProtocolProcessor:
             return True
         except Exception as e:
             print(f"opentrons import check failed for {python_path}: {e}")
+            # CalledProcessError and TimeoutExpired carry the child's output;
+            # surface it so the traceback shows up in CI logs.
+            stdout = getattr(e, "stdout", None) or getattr(e, "output", None)
+            stderr = getattr(e, "stderr", None)
+            for label, stream in (("stdout", stdout), ("stderr", stderr)):
+                if isinstance(stream, bytes):
+                    stream = stream.decode(errors="replace")
+                if stream and stream.strip():
+                    print(f"--- {label} ---\n{stream.rstrip()}")
             return False
 
     def _print_environment_debug(self, version: str, python_path: Path) -> None:

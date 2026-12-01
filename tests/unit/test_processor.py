@@ -73,3 +73,27 @@ def test_run_simulation_invokes_subprocess_and_parses_output(
         str(Path(files["job_dir"]) / "labware")
     ]
     mocked_run.assert_called_once()
+
+
+def test_check_opentrons_installed_prints_output_on_failure(processor, capsys):
+    import subprocess
+
+    err = subprocess.CalledProcessError(
+        1,
+        ["python", "-c", "import opentrons"],
+        output="partial stdout",
+        stderr="ImportError: cannot import name 'trapz' from 'numpy'",
+    )
+
+    with patch("evaluate.processor.subprocess.run", side_effect=err):
+        assert processor._check_opentrons_installed(Path("/fake/python")) is False
+
+    out = capsys.readouterr().out
+    assert "opentrons import check failed" in out
+    assert "partial stdout" in out
+    assert "cannot import name 'trapz'" in out
+
+
+def test_check_opentrons_installed_ok(processor):
+    with patch("evaluate.processor.subprocess.run", return_value=SimpleNamespace()):
+        assert processor._check_opentrons_installed(Path("/fake/python")) is True

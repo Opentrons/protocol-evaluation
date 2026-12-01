@@ -11,7 +11,9 @@ class EnvironmentConfig:
     name: str
     python_version: str
     venv_path: Path
-    install_specs: list[str]  # pip install specifications (run in order)
+    # pip install specifications, passed to a single `pip install` so the
+    # resolver sees all constraints together
+    install_specs: list[str]
 
 
 # Map robot server versions to their environment configurations
@@ -70,11 +72,29 @@ ENVIRONMENT_CONFIGS = {
         venv_path=Path(".venvs/opentrons-8.8.0"),
         install_specs=["opentrons==8.8.0", "pandas==1.4.3"],
     ),
+    "8.8.1": EnvironmentConfig(
+        name="opentrons-8.8.1",
+        python_version="3.10",
+        venv_path=Path(".venvs/opentrons-8.8.1"),
+        install_specs=["opentrons==8.8.1", "pandas==1.4.3"],
+    ),
+    "8.8.2": EnvironmentConfig(
+        name="opentrons-8.8.2",
+        python_version="3.10",
+        venv_path=Path(".venvs/opentrons-8.8.2"),
+        install_specs=["opentrons==8.8.2", "pandas==1.4.3"],
+    ),
     "9.0.0": EnvironmentConfig(
         name="opentrons-9.0.0",
         python_version="3.12",
         venv_path=Path(".venvs/opentrons-9.0.0"),
         install_specs=["opentrons==9.0.0", "pandas>=2.2.0"],
+    ),
+    "9.1.0": EnvironmentConfig(
+        name="opentrons-9.1.0",
+        python_version="3.12",
+        venv_path=Path(".venvs/opentrons-9.1.0"),
+        install_specs=["opentrons==9.1.0", "pandas>=2.2.0"],
     ),
     "9.1.1": EnvironmentConfig(
         name="opentrons-9.1.1",
@@ -82,18 +102,38 @@ ENVIRONMENT_CONFIGS = {
         venv_path=Path(".venvs/opentrons-9.1.1"),
         install_specs=["opentrons==9.1.1", "pandas>=2.2.0"],
     ),
+    "9.1.2": EnvironmentConfig(
+        name="opentrons-9.1.2",
+        python_version="3.12",
+        venv_path=Path(".venvs/opentrons-9.1.2"),
+        install_specs=["opentrons==9.1.2", "pandas>=2.2.0"],
+    ),
+    "10.0.0": EnvironmentConfig(
+        name="opentrons-10.0.0",
+        python_version="3.12",
+        venv_path=Path(".venvs/opentrons-10.0.0"),
+        install_specs=["opentrons==10.0.0", "pandas>=2.2.0"],
+    ),
+    "10.1.0": EnvironmentConfig(
+        name="opentrons-10.1.0",
+        python_version="3.12",
+        venv_path=Path(".venvs/opentrons-10.1.0"),
+        install_specs=["opentrons==10.1.0", "pandas>=2.2.0"],
+    ),
     "next": EnvironmentConfig(
         name="opentrons-next",
         python_version="3.12",
         venv_path=Path(".venvs/opentrons-next"),
-        install_specs=["opentrons==9.1.1a1", "pandas>=2.2.0"],
+        install_specs=["opentrons==10.2.0a11", "pandas>=2.2.0"],
     ),
     "edge": EnvironmentConfig(
         name="opentrons-edge",
         python_version="3.12",
         venv_path=Path(".venvs/opentrons-edge"),
-        # Install from the Opentrons/opentrons 'edge' branch. Order matters:
-        # install shared-data first, then api (opentrons).
+        # Install from the Opentrons/opentrons 'edge' branch. All specs go to a
+        # single `pip install`; the explicit shared-data git URL satisfies the
+        # api's opentrons-shared-data requirement, so no PyPI copy is used.
+        # Keep shared-data listed before api for readability.
         install_specs=[
             "git+https://github.com/Opentrons/opentrons.git@edge#subdirectory=shared-data",
             "git+https://github.com/Opentrons/opentrons.git@edge#subdirectory=api",

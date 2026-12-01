@@ -124,7 +124,7 @@ with EvaluationClient() as client:
 
 ## Important Quirks & Gotchas
 
-1. **`next` alpha installs from PyPI**: Uses the latest published `opentrons` alpha (currently 8.8.0a8). First-time installs can still take ~1 minute while pip resolves dependencies, so prefer reusing venvs when possible.
+1. **`next` alpha installs from PyPI**: Uses a pinned `opentrons` alpha from PyPI (currently 10.2.0a11, see `evaluate/env_config.py`). First-time installs can still take ~1 minute while pip resolves dependencies, so prefer reusing venvs when possible.
 
 2. **Test file exclusions**: `ruff` config excludes `test-files/` directory (contains actual protocol files that may not follow linting rules).
 
