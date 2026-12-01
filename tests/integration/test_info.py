@@ -85,6 +85,9 @@ def test_info_endpoint_protocol_api_versions_contain_expected_entries(client):
     assert "2.29" in protocol_api_versions
     assert protocol_api_versions["2.29"] == "9.1.1"
 
+    assert "2.30" in protocol_api_versions
+    assert protocol_api_versions["2.30"] == "10.0.0"
+
 
 def test_info_endpoint_accepts_only_get_method(client):
     """Test that the /info endpoint only accepts GET requests."""
@@ -129,8 +132,14 @@ def test_info_endpoint_returns_supported_robot_versions(client):
         "8.6.0",
         "8.7.0",
         "8.8.0",
+        "8.8.1",
+        "8.8.2",
         "9.0.0",
+        "9.1.0",
         "9.1.1",
+        "9.1.2",
+        "10.0.0",
+        "10.1.0",
         "edge",
         "next",
     ]

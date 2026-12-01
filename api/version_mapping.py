@@ -17,7 +17,22 @@ PROTOCOL_API_TO_ROBOT_STACK = {
     "2.27": "8.8.0",
     "2.28": "9.0.0",
     "2.29": "9.1.1",
+    "2.30": "10.0.0",
 }
 
 VALID_ROBOT_VERSIONS = set(ENVIRONMENT_CONFIGS.keys())
+
+
+def sorted_robot_versions(versions: set[str] | list[str]) -> list[str]:
+    """Sort robot versions numerically (6.2.1 < 10.0.0), then non-numeric aliases."""
+
+    def key(version: str) -> tuple[int, tuple[int, ...], str]:
+        parts = version.split(".")
+        if all(part.isdigit() for part in parts):
+            return (0, tuple(int(part) for part in parts), version)
+        return (1, (), version)
+
+    return sorted(versions, key=key)
+
+
 # The special 'next' value tracks the latest published alpha build of Opentrons.

@@ -6,7 +6,11 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from pydantic import BaseModel
 
 from api.file_storage import file_storage
-from api.version_mapping import PROTOCOL_API_TO_ROBOT_STACK, VALID_ROBOT_VERSIONS
+from api.version_mapping import (
+    PROTOCOL_API_TO_ROBOT_STACK,
+    VALID_ROBOT_VERSIONS,
+    sorted_robot_versions,
+)
 from evaluate.job_status import (
     JobStatus,
     read_job_status,
@@ -57,7 +61,7 @@ async def get_info() -> InfoResponse:
     return InfoResponse(
         version=VERSION,
         protocol_api_versions=PROTOCOL_API_TO_ROBOT_STACK,
-        supported_robot_versions=sorted(VALID_ROBOT_VERSIONS),
+        supported_robot_versions=sorted_robot_versions(VALID_ROBOT_VERSIONS),
     )
 
 
@@ -156,7 +160,7 @@ async def evaluate_protocol(
         raise HTTPException(
             status_code=400,
             detail=f"Unsupported robot server version: {robot_version}. "
-            f"Supported versions: {', '.join(sorted(VALID_ROBOT_VERSIONS))}",
+            f"Supported versions: {', '.join(sorted_robot_versions(VALID_ROBOT_VERSIONS))}",
         )
 
     # Validate protocol file extension

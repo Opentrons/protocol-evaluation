@@ -73,3 +73,23 @@ async def test_get_info_protocol_api_versions_values_are_strings():
     for api_version, stack_version in response.protocol_api_versions.items():
         assert isinstance(api_version, str)
         assert isinstance(stack_version, str)
+
+
+def test_sorted_robot_versions_is_numeric_with_aliases_last():
+    from api.version_mapping import sorted_robot_versions
+
+    assert sorted_robot_versions(
+        {"next", "10.1.0", "6.2.1", "9.1.2", "edge", "10.0.0", "8.8.0"}
+    ) == ["6.2.1", "8.8.0", "9.1.2", "10.0.0", "10.1.0", "edge", "next"]
+
+
+def test_env_configs_cover_production_releases_and_10_2_next():
+    from evaluate.env_config import ENVIRONMENT_CONFIGS
+
+    for version in ("8.8.1", "8.8.2", "9.1.0", "9.1.2", "10.0.0", "10.1.0"):
+        assert ENVIRONMENT_CONFIGS[version].install_specs[0] == f"opentrons=={version}"
+
+    assert ENVIRONMENT_CONFIGS["next"].install_specs[0].startswith("opentrons==10.2.0a")
+    # NumPy 2 capable pandas must stay unpinned for 9.x and newer
+    for version in ("9.0.0", "10.1.0", "next"):
+        assert "pandas>=2.2.0" in ENVIRONMENT_CONFIGS[version].install_specs

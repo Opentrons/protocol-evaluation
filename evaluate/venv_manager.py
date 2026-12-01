@@ -214,6 +214,7 @@ class VenvManager:
             RuntimeError: If package installation fails
         """
         current_spec = "--upgrade pip"
+        specs_label = ", ".join(install_specs)
         try:
             # Some environments (or partial/corrupted venvs) may not have pip.
             # Try to bootstrap it via ensurepip.
@@ -235,23 +236,30 @@ class VenvManager:
                 timeout=120,
             )
 
-            # Install the specified packages (with longer timeout for git installs)
-            for spec in install_specs:
-                current_spec = spec
-                subprocess.run(
-                    [
-                        str(python_path),
-                        "-m",
-                        "pip",
-                        "install",
-                        "--timeout=300",
-                        spec,
-                    ],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    timeout=600,
-                )
+            # Install every spec in ONE pip invocation so the resolver sees all
+            # constraints together. Separate installs let a later package (for
+            # example pandas 3.1 requiring numpy>=2) upgrade a dependency out
+            # from under an earlier package's pin (opentrons 9.x needs numpy<2),
+            # because pip does not retain constraints of already-installed
+            # packages. A direct-URL requirement (git+...) on the command line
+            # takes precedence over the same project name on PyPI, so edge's
+            # shared-data still comes from its git ref. Longer timeout for git
+            # installs.
+            current_spec = specs_label
+            subprocess.run(
+                [
+                    str(python_path),
+                    "-m",
+                    "pip",
+                    "install",
+                    "--timeout=300",
+                    *install_specs,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=600,
+            )
         except subprocess.CalledProcessError as e:
             raise RuntimeError(
                 f"Failed to install packages '{current_spec}': {e.stderr}"

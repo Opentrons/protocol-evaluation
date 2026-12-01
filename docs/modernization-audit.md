@@ -5,7 +5,7 @@ Audit date: 2026-07-13. Repository state before modernization work.
 ## Current behavior (working)
 
 - Two-service architecture: FastAPI API plus filesystem-queued processor daemon.
-- Multi-version analysis via isolated `.venvs/` per configured robot version (6.2.1 through 8.8.0, `next`, `edge`).
+- Multi-version analysis via isolated `.venvs/` per configured robot version (6.2.1 through 10.1.0, `next`, `edge`).
 - HTTP upload of protocol `.py`, optional labware `.json`, CSV/TXT, and RTP JSON.
 - Async job model: submit, poll status, fetch analysis or simulation result.
 - Processor heartbeat for `/ready` endpoint.
@@ -22,7 +22,7 @@ Audit date: 2026-07-13. Repository state before modernization work.
 | Python version docs | `README.md` vs `pyproject.toml` | README says `>=3.10`; project requires `3.12` |
 | `run_client.py` | Referenced in Makefile, client README, copilot instructions | File does not exist |
 | `make run-client` | `Makefile` | Broken target |
-| Copilot instructions | `.github/copilot-instructions.md` | Duplicates README; `next` alpha version outdated (says 8.8.0a8, config has 8.8.0a13) |
+| Copilot instructions | `.github/copilot-instructions.md` | Duplicates README; `next` alpha version outdated (says 8.8.0a8, config has 10.2.0a11) |
 | Version constant | `api/main.py` | Hardcoded `0.1.0` instead of package metadata |
 | Generic description | `pyproject.toml` | Placeholder "Add your description here" |
 

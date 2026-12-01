@@ -82,7 +82,7 @@ Each supported target maps to a fixed environment name in `evaluate/env_config.p
 
 1. `VenvManager.ensure_venv_exists()` checks whether `.venvs/{name}/bin/python` exists.
 2. If missing or invalid, `uv venv --python {version}` creates the environment (falls back to `python -m venv` only when the requested version matches the base interpreter).
-3. Packages install via `pip install` in order from `install_specs`.
+3. Packages install via a single `pip install` of all `install_specs`, so the resolver sees the Opentrons NumPy pin together with pandas (separate installs let a later package upgrade NumPy out from under opentrons 9.x).
 
 ### Cache reuse and validation
 
@@ -104,10 +104,10 @@ Each supported target maps to a fixed environment name in `evaluate/env_config.p
 | Target type | Examples | Install method |
 |-------------|----------|----------------|
 | Released package | `8.7.0`, `6.2.1` | `pip install opentrons=={version}` |
-| Alpha alias | `next` | Pinned alpha on PyPI (`opentrons==8.8.0a13`) |
+| Alpha alias | `next` | Pinned alpha on PyPI (`opentrons==10.2.0a11`) |
 | Git branch | `edge` | `git+https://github.com/Opentrons/opentrons.git@edge#subdirectory=...` |
 
-`api/version_mapping.py` maps protocol API versions (2.20 through 2.28) to these targets for `/info`.
+`api/version_mapping.py` maps protocol API versions (2.20 through 2.30) to these targets for `/info`.
 
 ## Analysis execution
 
