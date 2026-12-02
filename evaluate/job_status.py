@@ -1,6 +1,7 @@
 """Job status management for protocol analysis."""
 
 import json
+import os
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -14,6 +15,23 @@ class JobStatus(StrEnum):
     PROCESSING = "processing"
     COMPLETED = "completed"
     FAILED = "failed"
+
+
+def _atomic_write_text(destination: Path, content: str) -> None:
+    """Publish text by renaming a sibling temp file onto the destination.
+
+    ``Path.write_text`` truncates the destination before the new contents land.
+    A concurrent reader can then observe an empty or partial file. Writing
+    ``.{name}.{pid}.tmp`` beside the destination and replacing it keeps readers
+    on a complete file.
+
+    Args:
+        destination: Final path to publish
+        content: Complete file contents
+    """
+    temporary = destination.with_name(f".{destination.name}.{os.getpid()}.tmp")
+    temporary.write_text(content)
+    temporary.replace(destination)
 
 
 def write_job_metadata(
@@ -32,7 +50,7 @@ def write_job_metadata(
         "created_at": datetime.now(UTC).isoformat(),
         **additional_metadata,
     }
-    metadata_file.write_text(json.dumps(metadata, indent=2))
+    _atomic_write_text(metadata_file, json.dumps(metadata, indent=2))
 
 
 def read_job_metadata(job_dir: Path) -> dict:
@@ -71,11 +89,14 @@ def write_job_status(
     if error:
         status_data["error"] = error
 
-    status_file.write_text(json.dumps(status_data, indent=2))
+    _atomic_write_text(status_file, json.dumps(status_data, indent=2))
 
 
 def read_job_status(job_dir: Path) -> dict:
     """Read job status from status file.
+
+    A missing file stays pending. An empty or partial file is also pending:
+    ``json.loads`` must not raise, or a torn read becomes an HTTP 500.
 
     Args:
         job_dir: Path to the job directory
@@ -84,11 +105,19 @@ def read_job_status(job_dir: Path) -> dict:
         Dictionary containing status information
     """
     status_file = job_dir / "status.json"
+    pending = {"status": JobStatus.PENDING.value}
 
     if not status_file.exists():
-        return {"status": JobStatus.PENDING.value}
+        return pending
 
-    return json.loads(status_file.read_text())
+    contents = status_file.read_text()
+    if not contents.strip():
+        return pending
+
+    try:
+        return json.loads(contents)
+    except json.JSONDecodeError:
+        return pending
 
 
 def is_job_completed(job_dir: Path) -> bool:

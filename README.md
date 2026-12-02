@@ -262,6 +262,8 @@ Check the status of an evaluation job.
 
 Status values: `pending`, `processing`, `completed`, `failed`
 
+A missing, empty, or partial `status.json` is returned as `pending`, so a poll during a status update does not fail the request.
+
 ### GET `/jobs/{job_id}/result`
 
 Retrieve either the analysis or simulation results for a completed job. Use the optional `result_type` query parameter (`analysis` by default, or `simulation`).

@@ -160,6 +160,7 @@ Failures are not classified into a formal error taxonomy. Infrastructure failure
 - Processor runs jobs sequentially within a single `run_once()` loop.
 - Venv warm-up parallelizes across versions with `ThreadPoolExecutor`.
 - No explicit job concurrency limit or async subprocess execution.
+- `status.json` and `metadata.json` are published by writing `.{name}.{pid}.tmp` beside the destination, then `Path.replace`. A missing, empty, or partial `status.json` reads as `pending`, so a status poll during an update does not fail the request.
 
 ## Security boundaries
 
